@@ -1,13 +1,1 @@
 cybersecurity-homelab
-│
-├── README.md
-├── architecture
-│   └── network-diagram.png
-│
-├── documentation
-│   └── pfsense-installation.md
-│
-├── screenshots
-│   ├── pfsense-dashboard.png
-│   ├── pfsense-interfaces.png
-│   └── network-working.png
