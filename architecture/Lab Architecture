@@ -1,0 +1,10 @@
+pfSense (Firewall)
+        │
+        │
+Windows Server
+(Domain Controller)
+AD DS + DNS + DHCP
+        │
+        │
+Windows Client
+(Domain Joined)
