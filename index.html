@@ -117,8 +117,73 @@ const TUTORIALS = [
       {text: "The drive appears under Network locations in File Explorer, which confirms the share works."},
       {note: "Not shown in my notes: the last step of a roaming profile is to set the profile path (for example \\\\Srv-fichier\\home$\\%username%) on each user's Profile tab in Active Directory Users and Computers. Add your own screenshot of that step here."},
       {heading: "Full notes with screenshots"},
-      {link: "itinerant_profiles__1_.pdf", label: "Open the PDF", label: "Open the PDF"},
+      {link: "itinerant_profiles__1_.pdf", label: "Open the PDF"},
       {pdf: "itinerant_profiles__1_.pdf"}
+    ]
+  },
+  {
+    id: "wsus",
+    category: "Windows Server",
+    title: "Installing and configuring WSUS",
+    summary: "Setting up Windows Server Update Services to manage Windows updates from one server.",
+    body: [
+      {heading: "Why WSUS"},
+      {text: "Without WSUS, every computer downloads its updates from Microsoft on its own. With WSUS, one server downloads them once and the other computers get them from it. This saves bandwidth, and it lets me choose which updates to approve and test them on one or two computers before they reach everyone else."},
+      {text: "WSUS can manage updates for Windows, Office, drivers, service packs and other Microsoft products."},
+      {heading: "Server requirements"},
+      {list: [
+        "2 CPUs",
+        "8 GB of RAM (WSUS uses a lot of memory, and low RAM causes errors when opening the console)",
+        "Two 50 GB disks: one for the operating system and one only for WSUS data",
+        "One network adapter with a static IP address and internet access"
+      ]},
+      {note: "If the WSUS console shows an error when it opens, the usual cause is not enough RAM. Increase the memory of the virtual machine."},
+      {heading: "Step 1: install the WSUS role"},
+      {list: [
+        "In Server Manager, click Add roles and features and choose Role-based or feature-based installation.",
+        "Select the server from the server pool.",
+        "Tick Windows Server Update Services and accept the extra features it needs (.NET 4.8, IIS and the management tools).",
+        "On Role Services, keep WID Connectivity (the built-in database) and WSUS Services.",
+        "On Content, tick Store updates locally and enter the path on the second disk. I used E:\\WSUS.",
+        "Click Next through the IIS pages, then click Install."
+      ]},
+      {code: "E:\\WSUS"},
+      {text: "When the installation finishes, the wizard reports success for WSUS Services, WID Connectivity and the management console."},
+      {heading: "Step 2: run the WSUS configuration wizard"},
+      {list: [
+        "Open the WSUS console. The Configuration Wizard starts. Before you begin, check that the firewall allows clients to reach the server and that the server has internet access.",
+        "Microsoft Update Improvement Program: I left it ticked. It is optional.",
+        "Upstream server: choose Synchronize from Microsoft Update.",
+        "Proxy server: leave it unticked if there is no proxy.",
+        "Click Start Connecting. WSUS downloads the list of available updates, products and languages. This can take several minutes.",
+        "Languages: I chose English and French only, to save disk space.",
+        "Products: tick only what is in the network, such as Windows 10 and Windows Server.",
+        "Classifications: I chose Critical Updates, Security Updates and Definition Updates.",
+        "Sync schedule: I chose Synchronize manually for the lab. In production, choose automatic synchronization once a day.",
+        "Click Finish."
+      ]},
+      {note: "Choosing fewer products and classifications keeps the first sync short and saves disk space."},
+      {heading: "Step 3: first synchronization"},
+      {text: "In the console, click Synchronize Now. When it is done, the overview shows the last synchronization result as Succeeded."},
+      {heading: "A tour of the WSUS console"},
+      {list: [
+        "Updates: all updates, grouped into Critical, Security and WSUS updates.",
+        "Computers: the computers that report to the server, and their groups.",
+        "Downstream Servers: other WSUS servers that get updates from this one.",
+        "Synchronizations: the history of syncs with Microsoft.",
+        "Reports: update, computer and synchronization reports that can be exported to a spreadsheet.",
+        "Options: schedule, languages, automatic approvals, email notifications and the Server Cleanup Wizard."
+      ]},
+      {heading: "Still to do in this lab"},
+      {list: [
+        "Create a computer group for test computers.",
+        "Point the Windows 10/11 clients to the WSUS server with a Group Policy.",
+        "Approve an update for the test group first, check it works, then approve it for everyone."
+      ]},
+      {note: "My PDF does not cover the client side yet. Once I finish it, I will add screenshots of the Group Policy and of a client appearing in the Computers list."},
+      {heading: "Full notes with screenshots"},
+      {link: "wsus.pdf", label: "Open the PDF"},
+      {pdf: "wsus.pdf"}
     ]
   },
   {
