@@ -10,21 +10,25 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.65 system-ui,sans-serif}
 a{color:var(--accent)}
-.layout{display:grid;grid-template-columns:280px 1fr;min-height:100vh}
+.layout{display:grid;grid-template-columns:290px 1fr;min-height:100vh}
 aside{background:var(--panel);border-right:1px solid var(--line);padding:24px 18px}
 aside h1{font-size:1.15rem;margin:0 0 16px}
-nav a{display:block;padding:9px 12px;border-radius:6px;color:var(--ink);text-decoration:none}
+.cat{font-weight:700;font-size:.95rem;color:var(--muted);margin:20px 0 4px 12px}
+nav a{display:block;padding:8px 12px;border-radius:6px;color:var(--ink);text-decoration:none;font-size:.97rem}
 nav a:hover{background:var(--bg)}
+nav a.on{background:var(--accent);color:var(--bg);font-weight:700}
 main{padding:40px clamp(18px,5vw,64px);max-width:860px}
 h1.t{font-size:clamp(1.8rem,4vw,2.5rem);line-height:1.15;margin:0 0 10px}
 .lead{color:var(--muted);font-size:1.1rem}
 h2{margin:36px 0 8px}
+h2.group{margin:40px 0 4px;font-size:1.3rem}
 p,ol{max-width:68ch}
 pre{background:var(--code);color:#e6edf3;padding:16px;border-radius:8px;overflow-x:auto;position:relative;font-size:.9rem}
 .copy{position:absolute;top:8px;right:8px;background:#2a3a4a;color:#fff;border:0;border-radius:4px;padding:4px 10px;cursor:pointer}
 .note{border-left:4px solid var(--accent);background:var(--panel);padding:12px 16px;max-width:68ch}
-.card{display:block;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 18px;margin:12px 0;text-decoration:none;color:var(--ink)}
+.card{display:block;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 18px;margin:10px 0;text-decoration:none;color:var(--ink)}
 .card:hover{border-color:var(--accent)}
+.card span{color:var(--muted);font-size:.95rem}
 img{max-width:100%;border-radius:8px}
 @media(max-width:800px){.layout{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid var(--line)}}
 </style>
@@ -35,9 +39,22 @@ img{max-width:100%;border-radius:8px}
 <main id="main"></main>
 </div>
 <script>
+/* CATEGORIES: the order they appear on the site. */
+const CATEGORIES = [
+  "Lab setup",
+  "Firewall and networking",
+  "Windows Server",
+  "Kali Linux and testing"
+];
+
+/* TUTORIALS: copy one block, change the text, and make sure "category"
+   matches one of the names above exactly.
+   Add draft: true to show "Coming soon" instead of the content.
+   Block types: {heading} {text} {code} {note} {list:[...]} {image, alt} */
 const TUTORIALS = [
   {
     id: "lab-overview",
+    category: "Lab setup",
     title: "Cybersecurity home lab overview",
     summary: "A virtual lab with pfSense, Windows Server and Kali Linux running on VMware.",
     body: [
@@ -45,16 +62,41 @@ const TUTORIALS = [
       {text: "Build a safe, isolated lab where I can practise networking, firewall rules, and security testing without touching real systems."},
       {heading: "Tools"},
       {list: ["VMware", "pfSense (firewall and router)", "Windows Server", "Kali Linux"]},
-      {heading: "pfSense dashboard"},
-      {image: "Pfsensescreen.PNG", alt: "pfSense dashboard"},
+      {heading: "pfSense console"},
+      {image: "Pfsensescreen.PNG", alt: "pfSense console menu in VMware"},
       {heading: "What I learned"},
       {text: "Write what worked, what broke, and how you fixed it."}
     ]
+  },
+  {
+    id: "pfsense-firewall",
+    category: "Firewall and networking",
+    title: "pfSense firewall setup",
+    summary: "Installing pfSense and setting up the WAN and LAN networks.",
+    draft: true,
+    body: []
+  },
+  {
+    id: "windows-server",
+    category: "Windows Server",
+    title: "Windows Server setup",
+    summary: "Installing Windows Server and joining it to the lab network.",
+    draft: true,
+    body: []
+  },
+  {
+    id: "kali-scanning",
+    category: "Kali Linux and testing",
+    title: "Network scanning with Kali Linux",
+    summary: "Scanning the lab network from Kali to see what is exposed.",
+    draft: true,
+    body: []
   }
 ];
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
 function block(b){
   if(b.heading) return "<h2>"+esc(b.heading)+"</h2>";
   if(b.text) return "<p>"+esc(b.text)+"</p>";
@@ -64,15 +106,41 @@ function block(b){
   if(b.code) return '<pre><button class="copy" type="button">Copy</button><code>'+esc(b.code)+"</code></pre>";
   return "";
 }
+
+function card(t){
+  return '<a class="card" href="#'+t.id+'"><strong>'+esc(t.title)+(t.draft?" (coming soon)":"")+"</strong><br><span>"+esc(t.summary)+"</span></a>";
+}
+
+function buildNav(){
+  const cur = location.hash.slice(1);
+  $("#nav").innerHTML = CATEGORIES.map(c => {
+    const items = TUTORIALS.filter(t => t.category === c);
+    if(!items.length) return "";
+    return '<div class="cat">'+esc(c)+"</div>" + items.map(t =>
+      '<a href="#'+t.id+'"'+(t.id===cur?' class="on"':"")+">"+esc(t.title)+"</a>").join("");
+  }).join("");
+}
+
 function route(){
   const t = TUTORIALS.find(x => x.id === location.hash.slice(1));
-  $("#main").innerHTML = t
-    ? '<h1 class="t">'+esc(t.title)+'</h1><p class="lead">'+esc(t.summary)+"</p>"+t.body.map(block).join("")
-    : '<h1 class="t">Cybersecurity homelab tutorials</h1><p class="lead">Step-by-step write-ups of my labs.</p>'
-      + TUTORIALS.map(t => '<a class="card" href="#'+t.id+'"><strong>'+esc(t.title)+"</strong><br>"+esc(t.summary)+"</a>").join("");
+  let html;
+  if(t){
+    html = '<h1 class="t">'+esc(t.title)+'</h1><p class="lead">'+esc(t.summary)+"</p>";
+    html += t.draft
+      ? '<div class="note">This tutorial is coming soon.</div>'
+      : t.body.map(block).join("");
+  } else {
+    html = '<h1 class="t">Cybersecurity homelab tutorials</h1><p class="lead">Step-by-step write-ups of the labs I build.</p>';
+    html += CATEGORIES.map(c => {
+      const items = TUTORIALS.filter(x => x.category === c);
+      return items.length ? '<h2 class="group">'+esc(c)+"</h2>"+items.map(card).join("") : "";
+    }).join("");
+  }
+  $("#main").innerHTML = html;
+  buildNav();
   window.scrollTo(0,0);
 }
-$("#nav").innerHTML = TUTORIALS.map(t => '<a href="#'+t.id+'">'+esc(t.title)+"</a>").join("");
+
 document.addEventListener("click", e => {
   const b = e.target.closest(".copy"); if(!b) return;
   navigator.clipboard.writeText(b.parentElement.querySelector("code").textContent);
