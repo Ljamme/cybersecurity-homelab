@@ -26,4 +26,62 @@ pre{background:var(--code);color:#e6edf3;padding:16px;border-radius:8px;overflow
 .card{display:block;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 18px;margin:12px 0;text-decoration:none;color:var(--ink)}
 .card:hover{border-color:var(--accent)}
 img{max-width:100%;border-radius:8px}
-@media(max-width:800px){.layout{grid-template-columns:1fr}aside{border-right:0;
+@media(max-width:800px){.layout{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid var(--line)}}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside><h1><a href="#" style="color:inherit;text-decoration:none">Cybersecurity Homelab</a></h1><nav id="nav"></nav></aside>
+<main id="main"></main>
+</div>
+<script>
+const TUTORIALS = [
+  {
+    id: "example-lab",
+    title: "Example: My first lab",
+    summary: "Replace this with your own lab write-up.",
+    body: [
+      {heading: "Goal"},
+      {text: "Say what you wanted to build or learn."},
+      {heading: "Tools"},
+      {list: ["VirtualBox", "Kali Linux", "Wazuh"]},
+      {heading: "Steps"},
+      {text: "Run this command:"},
+      {code: "sudo apt update"},
+      {note: "Explain why you do each step, not just what to type."},
+      {heading: "What I learned"},
+      {text: "Write your findings here."}
+    ]
+  }
+];
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function block(b){
+  if(b.heading) return "<h2>"+esc(b.heading)+"</h2>";
+  if(b.text) return "<p>"+esc(b.text)+"</p>";
+  if(b.note) return '<div class="note">'+esc(b.note)+"</div>";
+  if(b.list) return "<ol>"+b.list.map(i=>"<li>"+esc(i)+"</li>").join("")+"</ol>";
+  if(b.image) return '<p><img src="'+esc(b.image)+'" alt="'+esc(b.alt||"")+'"></p>';
+  if(b.code) return '<pre><button class="copy" type="button">Copy</button><code>'+esc(b.code)+"</code></pre>";
+  return "";
+}
+function route(){
+  const t = TUTORIALS.find(x => x.id === location.hash.slice(1));
+  $("#main").innerHTML = t
+    ? '<h1 class="t">'+esc(t.title)+'</h1><p class="lead">'+esc(t.summary)+"</p>"+t.body.map(block).join("")
+    : '<h1 class="t">Cybersecurity homelab tutorials</h1><p class="lead">Step-by-step write-ups of my labs.</p>'
+      + TUTORIALS.map(t => '<a class="card" href="#'+t.id+'"><strong>'+esc(t.title)+"</strong><br>"+esc(t.summary)+"</a>").join("");
+  window.scrollTo(0,0);
+}
+$("#nav").innerHTML = TUTORIALS.map(t => '<a href="#'+t.id+'">'+esc(t.title)+"</a>").join("");
+document.addEventListener("click", e => {
+  const b = e.target.closest(".copy"); if(!b) return;
+  navigator.clipboard.writeText(b.parentElement.querySelector("code").textContent);
+  b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1500);
+});
+window.addEventListener("hashchange", route);
+route();
+</script>
+</body>
+</html>
