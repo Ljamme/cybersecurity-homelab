@@ -23,14 +23,17 @@ h1.t{font-size:clamp(1.8rem,4vw,2.5rem);line-height:1.15;margin:0 0 10px}
 h2{margin:36px 0 8px}
 h2.group{margin:40px 0 4px;font-size:1.3rem}
 p,ol{max-width:68ch}
+ol li{margin-bottom:8px}
 pre{background:var(--code);color:#e6edf3;padding:16px;border-radius:8px;overflow-x:auto;position:relative;font-size:.9rem}
 .copy{position:absolute;top:8px;right:8px;background:#2a3a4a;color:#fff;border:0;border-radius:4px;padding:4px 10px;cursor:pointer}
 .note{border-left:4px solid var(--accent);background:var(--panel);padding:12px 16px;max-width:68ch}
 .card{display:block;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 18px;margin:10px 0;text-decoration:none;color:var(--ink)}
 .card:hover{border-color:var(--accent)}
 .card span{color:var(--muted);font-size:.95rem}
+.btn{display:inline-block;background:var(--accent);color:var(--bg);padding:10px 18px;border-radius:6px;text-decoration:none;font-weight:700}
+iframe.pdf{width:100%;height:720px;border:1px solid var(--line);border-radius:8px;background:#fff}
 img{max-width:100%;border-radius:8px}
-@media(max-width:800px){.layout{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid var(--line)}}
+@media(max-width:800px){.layout{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid var(--line)}iframe.pdf{height:480px}}
 </style>
 </head>
 <body>
@@ -50,7 +53,8 @@ const CATEGORIES = [
 /* TUTORIALS: copy one block, change the text, and make sure "category"
    matches one of the names above exactly.
    Add draft: true to show "Coming soon" instead of the content.
-   Block types: {heading} {text} {code} {note} {list:[...]} {image, alt} */
+   Block types: {heading} {text} {code} {note} {list:[...]} {image, alt}
+                {link:"file.pdf", label:"Button text"}  {pdf:"file.pdf"} */
 const TUTORIALS = [
   {
     id: "lab-overview",
@@ -75,6 +79,47 @@ const TUTORIALS = [
     summary: "Installing pfSense and setting up the WAN and LAN networks.",
     draft: true,
     body: []
+  },
+  {
+    id: "roaming-profiles",
+    category: "Windows Server",
+    title: "Roaming (itinerant) profiles with a hidden home$ share",
+    summary: "Preparing the file share that stores user profiles on Windows Server.",
+    body: [
+      {heading: "Goal"},
+      {text: "Set up the shared folder that roaming profiles need, so a user's settings and files follow them to any computer on the domain."},
+      {heading: "What I prepared first"},
+      {list: [
+        "Windows Server with the Active Directory Domain Services, DHCP and DNS roles installed",
+        "A Windows 10/11 client joined to the domain",
+        "User accounts for the client",
+        "A working file share, tested from Windows 10"
+      ]},
+      {heading: "Create and share the folder"},
+      {list: [
+        "On the server, create a folder named HOME$. The dollar sign makes the share hidden, so it does not show up when users browse the network.",
+        "Open the folder properties, go to the Sharing tab and click Advanced Sharing.",
+        "Tick Share this folder and keep the share name HOME$.",
+        "Click Permissions. Remove Everyone, then add Authenticated Users and allow Modify (this also gives Read).",
+        "Click OK to save. The network path is now \\\\Srv-fichier\\home$."
+      ]},
+      {heading: "Lock down the folder (Security tab)"},
+      {list: [
+        "On the Security tab, click Advanced.",
+        "Click Disable inheritance and convert the inherited permissions.",
+        "Remove the Users entries so ordinary users cannot read each other's folders.",
+        "Keep System, Administrators and Creator Owner, each with Full control."
+      ]},
+      {note: "Why: users only get access through the share, and each user becomes the owner of the folder created for them, so they only see their own profile."},
+      {heading: "Test from the client"},
+      {text: "On the Windows 10 client, map a network drive to the share:"},
+      {code: "\\\\Srv-fichier\\home$"},
+      {text: "The drive appears under Network locations in File Explorer, which confirms the share works."},
+      {note: "Not shown in my notes: the last step of a roaming profile is to set the profile path (for example \\\\Srv-fichier\\home$\\%username%) on each user's Profile tab in Active Directory Users and Computers. Add your own screenshot of that step here."},
+      {heading: "Full notes with screenshots"},
+      {link: "roaming-profiles.pdf", label: "Open the PDF"},
+      {pdf: "roaming-profiles.pdf"}
+    ]
   },
   {
     id: "windows-server",
@@ -104,6 +149,8 @@ function block(b){
   if(b.list) return "<ol>"+b.list.map(i=>"<li>"+esc(i)+"</li>").join("")+"</ol>";
   if(b.image) return '<p><img src="'+esc(b.image)+'" alt="'+esc(b.alt||"")+'"></p>';
   if(b.code) return '<pre><button class="copy" type="button">Copy</button><code>'+esc(b.code)+"</code></pre>";
+  if(b.link) return '<p><a class="btn" href="'+esc(b.link)+'" target="_blank" rel="noopener">'+esc(b.label||"Open file")+"</a></p>";
+  if(b.pdf) return '<iframe class="pdf" src="'+esc(b.pdf)+'" title="PDF document"></iframe>';
   return "";
 }
 
