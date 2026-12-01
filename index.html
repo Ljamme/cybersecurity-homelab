@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cybersecurity Homelab Tutorials</title>
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
 <style>
 :root{--bg:#f7f8fa;--panel:#fff;--ink:#1c2531;--muted:#5b6778;--line:#dde2ea;--accent:#0b6e6e;--code:#14202b}
 @media(prefers-color-scheme:dark){:root{--bg:#10161d;--panel:#172029;--ink:#e8edf3;--muted:#9aa7b7;--line:#273341;--accent:#4fc3b8;--code:#0b1118}}
@@ -18,248 +19,96 @@ nav a{display:block;padding:8px 12px;border-radius:6px;color:var(--ink);text-dec
 nav a:hover{background:var(--bg)}
 nav a.on{background:var(--accent);color:var(--bg);font-weight:700}
 main{padding:40px clamp(18px,5vw,64px);max-width:860px}
-h1.t{font-size:clamp(1.8rem,4vw,2.5rem);line-height:1.15;margin:0 0 10px}
+main h1{font-size:clamp(1.8rem,4vw,2.5rem);line-height:1.15;margin:0 0 10px}
+main h2{margin:36px 0 8px}
+p,ol,ul{max-width:68ch}
+li{margin-bottom:6px}
+pre{background:var(--code);color:#e6edf3;padding:16px;border-radius:8px;overflow-x:auto;font-size:.9rem}
+code{font-family:ui-monospace,Consolas,monospace}
+:not(pre)>code{background:var(--panel);border:1px solid var(--line);padding:1px 6px;border-radius:4px;font-size:.9em}
+blockquote{border-left:4px solid var(--accent);background:var(--panel);margin:16px 0;padding:8px 16px;max-width:68ch}
 .lead{color:var(--muted);font-size:1.1rem}
-h2{margin:36px 0 8px}
-h2.group{margin:40px 0 4px;font-size:1.3rem}
-p,ol{max-width:68ch}
-ol li{margin-bottom:8px}
-pre{background:var(--code);color:#e6edf3;padding:16px;border-radius:8px;overflow-x:auto;position:relative;font-size:.9rem}
-.copy{position:absolute;top:8px;right:8px;background:#2a3a4a;color:#fff;border:0;border-radius:4px;padding:4px 10px;cursor:pointer}
-.note{border-left:4px solid var(--accent);background:var(--panel);padding:12px 16px;max-width:68ch}
 .card{display:block;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 18px;margin:10px 0;text-decoration:none;color:var(--ink)}
 .card:hover{border-color:var(--accent)}
 .card span{color:var(--muted);font-size:.95rem}
-.btn{display:inline-block;background:var(--accent);color:var(--bg);padding:10px 18px;border-radius:6px;text-decoration:none;font-weight:700}
-iframe.pdf{width:100%;height:720px;border:1px solid var(--line);border-radius:8px;background:#fff}
+h2.group{margin:40px 0 4px;font-size:1.3rem}
+a.btn{display:inline-block;background:var(--accent);color:var(--bg);padding:10px 18px;border-radius:6px;text-decoration:none;font-weight:700}
+iframe.pdf{width:100%;height:720px;border:1px solid var(--line);border-radius:8px;background:#fff;margin:12px 0}
 img{max-width:100%;border-radius:8px}
 @media(max-width:800px){.layout{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid var(--line)}iframe.pdf{height:480px}}
 </style>
 </head>
 <body>
 <div class="layout">
-<aside><h1><a href="#" style="color:inherit;text-decoration:none">Cybersecurity Homelab</a></h1><nav id="nav"></nav></aside>
-<main id="main"></main>
+<aside><h1><a href="#" style="color:inherit;text-decoration:none">Cybersecurity Homelab</a></h1><nav id="nav">Loading...</nav></aside>
+<main id="main">Loading...</main>
 </div>
 <script>
-/* CATEGORIES: the order they appear on the site. */
-const CATEGORIES = [
-  "Lab setup",
-  "Firewall and networking",
-  "Windows Server",
-  "Kali Linux and testing"
-];
-
-/* TUTORIALS: copy one block, change the text, and make sure "category"
-   matches one of the names above exactly.
-   Add draft: true to show "Coming soon" instead of the content.
-   Block types: {heading} {text} {code} {note} {list:[...]} {image, alt}
-                {link:"file.pdf", label:"Button text"}  {pdf:"file.pdf"} */
-const TUTORIALS = [
-  {
-    id: "lab-overview",
-    category: "Lab setup",
-    title: "Cybersecurity home lab overview",
-    summary: "A virtual lab with pfSense, Windows Server and Kali Linux running on VMware.",
-    body: [
-      {heading: "Goal"},
-      {text: "Build a safe, isolated lab where I can practise networking, firewall rules, and security testing without touching real systems."},
-      {heading: "Tools"},
-      {list: ["VMware", "pfSense (firewall and router)", "Windows Server", "Kali Linux"]},
-      {heading: "pfSense console"},
-      {image: "Pfsensescreen.PNG", alt: "pfSense console menu in VMware"},
-      {heading: "What I learned"},
-      {text: "Write what worked, what broke, and how you fixed it."}
-    ]
-  },
-  {
-    id: "pfsense-firewall",
-    category: "Firewall and networking",
-    title: "pfSense firewall setup",
-    summary: "Installing pfSense and setting up the WAN and LAN networks.",
-    draft: true,
-    body: []
-  },
-  {
-    id: "roaming-profiles",
-    category: "Windows Server",
-    title: "Roaming (itinerant) profiles with a hidden home$ share",
-    summary: "Preparing the file share that stores user profiles on Windows Server.",
-    body: [
-      {heading: "Goal"},
-      {text: "Set up the shared folder that roaming profiles need, so a user's settings and files follow them to any computer on the domain."},
-      {heading: "What I prepared first"},
-      {list: [
-        "Windows Server with the Active Directory Domain Services, DHCP and DNS roles installed",
-        "A Windows 10/11 client joined to the domain",
-        "User accounts for the client",
-        "A working file share, tested from Windows 10"
-      ]},
-      {heading: "Create and share the folder"},
-      {list: [
-        "On the server, create a folder named HOME$. The dollar sign makes the share hidden, so it does not show up when users browse the network.",
-        "Open the folder properties, go to the Sharing tab and click Advanced Sharing.",
-        "Tick Share this folder and keep the share name HOME$.",
-        "Click Permissions. Remove Everyone, then add Authenticated Users and allow Modify (this also gives Read).",
-        "Click OK to save. The network path is now \\\\Srv-fichier\\home$."
-      ]},
-      {heading: "Lock down the folder (Security tab)"},
-      {list: [
-        "On the Security tab, click Advanced.",
-        "Click Disable inheritance and convert the inherited permissions.",
-        "Remove the Users entries so ordinary users cannot read each other's folders.",
-        "Keep System, Administrators and Creator Owner, each with Full control."
-      ]},
-      {note: "Why: users only get access through the share, and each user becomes the owner of the folder created for them, so they only see their own profile."},
-      {heading: "Test from the client"},
-      {text: "On the Windows 10 client, map a network drive to the share:"},
-      {code: "\\\\Srv-fichier\\home$"},
-      {text: "The drive appears under Network locations in File Explorer, which confirms the share works."},
-      {note: "Not shown in my notes: the last step of a roaming profile is to set the profile path (for example \\\\Srv-fichier\\home$\\%username%) on each user's Profile tab in Active Directory Users and Computers. Add your own screenshot of that step here."},
-      {heading: "Full notes with screenshots"},
-      {link: "itinerant_profiles__1_.pdf", label: "Open the PDF"},
-      {pdf: "itinerant_profiles__1_.pdf"}
-    ]
-  },
-  {
-    id: "wsus",
-    category: "Windows Server",
-    title: "Installing and configuring WSUS",
-    summary: "Setting up Windows Server Update Services to manage Windows updates from one server.",
-    body: [
-      {heading: "Why WSUS"},
-      {text: "Without WSUS, every computer downloads its updates from Microsoft on its own. With WSUS, one server downloads them once and the other computers get them from it. This saves bandwidth, and it lets me choose which updates to approve and test them on one or two computers before they reach everyone else."},
-      {text: "WSUS can manage updates for Windows, Office, drivers, service packs and other Microsoft products."},
-      {heading: "Server requirements"},
-      {list: [
-        "2 CPUs",
-        "8 GB of RAM (WSUS uses a lot of memory, and low RAM causes errors when opening the console)",
-        "Two 50 GB disks: one for the operating system and one only for WSUS data",
-        "One network adapter with a static IP address and internet access"
-      ]},
-      {note: "If the WSUS console shows an error when it opens, the usual cause is not enough RAM. Increase the memory of the virtual machine."},
-      {heading: "Step 1: install the WSUS role"},
-      {list: [
-        "In Server Manager, click Add roles and features and choose Role-based or feature-based installation.",
-        "Select the server from the server pool.",
-        "Tick Windows Server Update Services and accept the extra features it needs (.NET 4.8, IIS and the management tools).",
-        "On Role Services, keep WID Connectivity (the built-in database) and WSUS Services.",
-        "On Content, tick Store updates locally and enter the path on the second disk. I used E:\\WSUS.",
-        "Click Next through the IIS pages, then click Install."
-      ]},
-      {code: "E:\\WSUS"},
-      {text: "When the installation finishes, the wizard reports success for WSUS Services, WID Connectivity and the management console."},
-      {heading: "Step 2: run the WSUS configuration wizard"},
-      {list: [
-        "Open the WSUS console. The Configuration Wizard starts. Before you begin, check that the firewall allows clients to reach the server and that the server has internet access.",
-        "Microsoft Update Improvement Program: I left it ticked. It is optional.",
-        "Upstream server: choose Synchronize from Microsoft Update.",
-        "Proxy server: leave it unticked if there is no proxy.",
-        "Click Start Connecting. WSUS downloads the list of available updates, products and languages. This can take several minutes.",
-        "Languages: I chose English and French only, to save disk space.",
-        "Products: tick only what is in the network, such as Windows 10 and Windows Server.",
-        "Classifications: I chose Critical Updates, Security Updates and Definition Updates.",
-        "Sync schedule: I chose Synchronize manually for the lab. In production, choose automatic synchronization once a day.",
-        "Click Finish."
-      ]},
-      {note: "Choosing fewer products and classifications keeps the first sync short and saves disk space."},
-      {heading: "Step 3: first synchronization"},
-      {text: "In the console, click Synchronize Now. When it is done, the overview shows the last synchronization result as Succeeded."},
-      {heading: "A tour of the WSUS console"},
-      {list: [
-        "Updates: all updates, grouped into Critical, Security and WSUS updates.",
-        "Computers: the computers that report to the server, and their groups.",
-        "Downstream Servers: other WSUS servers that get updates from this one.",
-        "Synchronizations: the history of syncs with Microsoft.",
-        "Reports: update, computer and synchronization reports that can be exported to a spreadsheet.",
-        "Options: schedule, languages, automatic approvals, email notifications and the Server Cleanup Wizard."
-      ]},
-      {heading: "Still to do in this lab"},
-      {list: [
-        "Create a computer group for test computers.",
-        "Point the Windows 10/11 clients to the WSUS server with a Group Policy.",
-        "Approve an update for the test group first, check it works, then approve it for everyone."
-      ]},
-      {note: "My PDF does not cover the client side yet. Once I finish it, I will add screenshots of the Group Policy and of a client appearing in the Computers list."},
-      {heading: "Full notes with screenshots"},
-      {link: "WSUS.pdf", label: "Open the PDF", label: "Open the PDF"},
-      {pdf: "WSUS.pdf"}
-    ]
-  },
-  {
-    id: "windows-server",
-    category: "Windows Server",
-    title: "Windows Server setup",
-    summary: "Installing Windows Server and joining it to the lab network.",
-    draft: true,
-    body: []
-  },
-  {
-    id: "kali-scanning",
-    category: "Kali Linux and testing",
-    title: "Network scanning with Kali Linux",
-    summary: "Scanning the lab network from Kali to see what is exposed.",
-    draft: true,
-    body: []
-  }
-];
-
+const OWNER = "jamehj7-png", REPO = "cybersecurity-homelab", DIR = "tutorials";
+/* Category order on the site. A tutorial can use any category name. */
+const CATEGORIES = ["Lab setup", "Firewall and networking", "Windows Server", "Kali Linux and testing"];
+let DOCS = [];
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
-function block(b){
-  if(b.heading) return "<h2>"+esc(b.heading)+"</h2>";
-  if(b.text) return "<p>"+esc(b.text)+"</p>";
-  if(b.note) return '<div class="note">'+esc(b.note)+"</div>";
-  if(b.list) return "<ol>"+b.list.map(i=>"<li>"+esc(i)+"</li>").join("")+"</ol>";
-  if(b.image) return '<p><img src="'+esc(b.image)+'" alt="'+esc(b.alt||"")+'"></p>';
-  if(b.code) return '<pre><button class="copy" type="button">Copy</button><code>'+esc(b.code)+"</code></pre>";
-  if(b.link) return '<p><a class="btn" href="'+esc(b.link)+'" target="_blank" rel="noopener">'+esc(b.label||"Open file")+"</a></p>";
-  if(b.pdf) return '<iframe class="pdf" src="'+esc(b.pdf)+'" title="PDF document"></iframe>';
-  return "";
+function parse(name, text){
+  let title = name.replace(/\.md$/i, ""), cat = "Other", summary = "", got = false, out = [];
+  for (const l of text.replace(/\r/g, "").split("\n")){
+    let m;
+    if (!got && (m = l.match(/^#\s+(.+)/))) { title = m[1]; got = true; continue; }
+    if ((m = l.match(/^category:\s*(.+)/i))) { cat = m[1].trim(); continue; }
+    if ((m = l.match(/^summary:\s*(.+)/i))) { summary = m[1].trim(); continue; }
+    out.push(l);
+  }
+  return {id: name.replace(/\.md$/i, ""), title, cat, summary, body: out.join("\n")};
 }
 
-function card(t){
-  return '<a class="card" href="#'+t.id+'"><strong>'+esc(t.title)+(t.draft?" (coming soon)":"")+"</strong><br><span>"+esc(t.summary)+"</span></a>";
+async function load(){
+  try {
+    const r = await fetch("https://api.github.com/repos/" + OWNER + "/" + REPO + "/contents/" + DIR);
+    if (!r.ok) throw new Error("list failed");
+    const files = (await r.json()).filter(f => /\.md$/i.test(f.name)).sort((a, b) => a.name.localeCompare(b.name));
+    DOCS = await Promise.all(files.map(async f => parse(f.name, await (await fetch(DIR + "/" + encodeURIComponent(f.name))).text())));
+  } catch (e) { DOCS = null; }
+  route();
+}
+
+function groups(){
+  const names = [...CATEGORIES];
+  DOCS.forEach(d => { if (!names.includes(d.cat)) names.push(d.cat); });
+  return names.map(n => [n, DOCS.filter(d => d.cat === n)]).filter(g => g[1].length);
 }
 
 function buildNav(){
   const cur = location.hash.slice(1);
-  $("#nav").innerHTML = CATEGORIES.map(c => {
-    const items = TUTORIALS.filter(t => t.category === c);
-    if(!items.length) return "";
-    return '<div class="cat">'+esc(c)+"</div>" + items.map(t =>
-      '<a href="#'+t.id+'"'+(t.id===cur?' class="on"':"")+">"+esc(t.title)+"</a>").join("");
-  }).join("");
+  $("#nav").innerHTML = DOCS ? groups().map(([n, items]) =>
+    '<div class="cat">' + esc(n) + "</div>" + items.map(d =>
+      '<a href="#' + esc(d.id) + '"' + (d.id === cur ? ' class="on"' : "") + ">" + esc(d.title) + "</a>").join("")).join("") : "";
 }
 
 function route(){
-  const t = TUTORIALS.find(x => x.id === location.hash.slice(1));
-  let html;
-  if(t){
-    html = '<h1 class="t">'+esc(t.title)+'</h1><p class="lead">'+esc(t.summary)+"</p>";
-    html += t.draft
-      ? '<div class="note">This tutorial is coming soon.</div>'
-      : t.body.map(block).join("");
+  const main = $("#main");
+  if (!DOCS){ main.innerHTML = "<h1>Tutorials</h1><p>The tutorial list could not be loaded. Refresh the page in a minute.</p>"; buildNav(); return; }
+  const d = DOCS.find(x => x.id === decodeURIComponent(location.hash.slice(1)));
+  if (d){
+    document.title = d.title + " | Cybersecurity Homelab";
+    main.innerHTML = "<h1>" + esc(d.title) + "</h1>" + (d.summary ? '<p class="lead">' + esc(d.summary) + "</p>" : "") + marked.parse(d.body);
+    main.querySelectorAll('a[href$=".pdf"]').forEach(a => {
+      a.className = "btn"; a.target = "_blank"; a.rel = "noopener";
+      const f = document.createElement("iframe"); f.className = "pdf"; f.src = a.getAttribute("href"); f.title = "PDF document";
+      (a.closest("p,li") || a).after(f);
+    });
   } else {
-    html = '<h1 class="t">Cybersecurity homelab tutorials</h1><p class="lead">Step-by-step write-ups of the labs I build.</p>';
-    html += CATEGORIES.map(c => {
-      const items = TUTORIALS.filter(x => x.category === c);
-      return items.length ? '<h2 class="group">'+esc(c)+"</h2>"+items.map(card).join("") : "";
-    }).join("");
+    document.title = "Cybersecurity Homelab Tutorials";
+    main.innerHTML = '<h1>Cybersecurity homelab tutorials</h1><p class="lead">Step-by-step write-ups of the labs I build.</p>' +
+      groups().map(([n, items]) => '<h2 class="group">' + esc(n) + "</h2>" + items.map(d =>
+        '<a class="card" href="#' + esc(d.id) + '"><strong>' + esc(d.title) + "</strong><br><span>" + esc(d.summary) + "</span></a>").join("")).join("");
   }
-  $("#main").innerHTML = html;
   buildNav();
-  window.scrollTo(0,0);
+  window.scrollTo(0, 0);
 }
-
-document.addEventListener("click", e => {
-  const b = e.target.closest(".copy"); if(!b) return;
-  navigator.clipboard.writeText(b.parentElement.querySelector("code").textContent);
-  b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1500);
-});
 window.addEventListener("hashchange", route);
-route();
+load();
 </script>
 </body>
 </html>
