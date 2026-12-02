@@ -1,4 +1,3 @@
-
 # Cybersecurity home lab overview
 Category: Lab setup
 Summary: A virtual lab with pfSense, Windows Server and Kali Linux running on VMware.
