@@ -81,9 +81,21 @@ img{max-width:100%;border-radius:8px}
 <main id="main">Loading...</main>
 </div>
 <script>
-const OWNER = "jamehj7-png", REPO = "cybersecurity-homelab", DIR = "tutorials";
-/* Category order on the site. A tutorial can use any category name. */
-const CATEGORIES = ["Lab setup", "Firewall and networking", "Windows Server", "Kali Linux and testing"];
+/* 1. Define the list of your Markdown files manually here */
+const MY_TUTORIALS = [
+  "about.md",
+  "lab-overview.md",
+  "pfsense-firewall.md",
+  "roaming-profiles.md",
+  "wsus.md",
+  "kali-scanning.md",
+  "voip-lab.md",
+  "debian-server.md",
+  "wireguard-vpn.md"
+];
+
+const DIR = "tutorials";
+const CATEGORIES = ["About", "Lab setup", "Firewall and networking", "Windows Server", "Kali Linux and testing"];
 let DOCS = [];
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -101,22 +113,16 @@ function parse(name, text){
 }
 
 async function load(){
-  let names = [];
   try {
-    const r = await fetch("https://api.github.com/repos/" + OWNER + "/" + REPO + "/contents/" + DIR);
-    if (!r.ok) throw new Error("api");
-    names = (await r.json()).filter(f => /\.md$/i.test(f.name)).map(f => f.name);
+    DOCS = await Promise.all(MY_TUTORIALS.map(async n => {
+      const res = await fetch(DIR + "/" + encodeURIComponent(n));
+      if (!res.ok) throw new Error("Missing file: " + n);
+      return parse(n, await res.text());
+    }));
   } catch (e) {
-    try {
-      const t = await (await fetch(DIR + "/index.txt")).text();
-      names = t.split("\n").map(s => s.trim()).filter(s => /\.md$/i.test(s));
-    } catch (e2) { names = []; }
+    console.error(e);
+    DOCS = null; 
   }
-  if (!names.length) { DOCS = null; route(); return; }
-  names.sort((a, b) => a.localeCompare(b));
-  try {
-    DOCS = await Promise.all(names.map(async n => parse(n, await (await fetch(DIR + "/" + encodeURIComponent(n))).text())));
-  } catch (e) { DOCS = null; }
   route();
 }
 
@@ -135,7 +141,7 @@ function buildNav(){
 
 function route(){
   const main = $("#main");
-  if (!DOCS){ main.innerHTML = "<h1>Tutorials</h1><p>The tutorial list could not be loaded. Refresh the page in a minute.</p>"; buildNav(); return; }
+  if (!DOCS){ main.innerHTML = "<h1>Tutorials</h1><p>The tutorial list could not be loaded. Check the console for missing files.</p>"; buildNav(); return; }
   const d = DOCS.find(x => x.id === decodeURIComponent(location.hash.slice(1)));
   if (d){
     document.title = d.title + " | Cybersecurity Homelab";
