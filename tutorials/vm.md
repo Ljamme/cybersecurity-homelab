@@ -63,6 +63,6 @@ When the installation finishes, Server Manager lists AD DS, DHCP and DNS in the 
 - Configure the DHCP scope
 
 ## Full notes with screenshots
-[Open the PDF]([vmware-installation.pdf](https://github.com/user-attachments/files/35893836/vmware-installation.pdf))
+
 
 
